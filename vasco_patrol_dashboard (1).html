@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Vasco Estate NHW — Patrol Hours</title>
+<style>
+  :root {
+    --ink: #14202e;
+    --sub: #5a6b7b;
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --line: #e4e9ef;
+    --accent: #1f8a5b;
+    --accent-soft: #e6f4ec;
+    --track: #eef1f4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #eef2f6; --sub: #9aabbb; --bg: #0f151b; --card: #1a232d;
+      --line: #2a3540; --accent: #3fbd82; --accent-soft: #16342a; --track: #232f3a;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    padding: 18px 14px calc(28px + env(safe-area-inset-bottom));
+  }
+  .wrap { max-width: 480px; margin: 0 auto; }
+  .head h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 3px; }
+  .head p { font-size: 12.5px; color: var(--sub); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 13px 8px; text-align: center; }
+  .stat .num { font-size: 22px; font-weight: 700; color: var(--accent); line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 10px; color: var(--sub); margin-top: 5px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .sec { font-size: 12px; font-weight: 700; color: var(--sub); text-transform: uppercase; letter-spacing: 0.05em; margin: 20px 2px 10px; }
+  .rank { display: flex; flex-direction: column; gap: 9px; }
+  .row { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; }
+  .row .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .row .name { font-size: 15px; font-weight: 600; }
+  .row .name .medal { margin-right: 5px; }
+  .row .hrs { font-size: 14px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .bar { height: 7px; background: var(--track); border-radius: 5px; overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: var(--accent); border-radius: 5px; }
+  .acc { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); }
+  details { border-bottom: 1px solid var(--line); }
+  details:last-child { border-bottom: none; }
+  summary { list-style: none; cursor: pointer; padding: 12px 13px; display: flex; justify-content: space-between; align-items: center; font-size: 14.5px; font-weight: 600; -webkit-tap-highlight-color: transparent; }
+  summary::-webkit-details-marker { display: none; }
+  summary .r { display: flex; align-items: center; gap: 8px; }
+  summary .cnt { font-size: 11px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 2px 9px; border-radius: 20px; font-variant-numeric: tabular-nums; }
+  summary .chev { color: var(--sub); transition: transform .2s; font-size: 11px; }
+  details[open] summary .chev { transform: rotate(90deg); }
+  .sess { padding: 0 13px 12px; display: flex; flex-direction: column; gap: 7px; }
+  .sess .s { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; padding: 9px 11px; background: var(--track); border-radius: 9px; }
+  .sess .s .when { color: var(--sub); white-space: nowrap; }
+  .sess .s .time { font-variant-numeric: tabular-nums; flex: 1; text-align: center; }
+  .sess .s .dur { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .foot { font-size: 11px; color: var(--sub); margin-top: 16px; line-height: 1.55; padding: 0 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>Vasco Estate NHW — Patrol Hours</h1>
+    <p>3–6 July 2026 · rounded to nearest 5 min</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="num">21:05</div><div class="lbl">Total hrs</div></div>
+    <div class="stat"><div class="num">8</div><div class="lbl">Patrollers</div></div>
+    <div class="stat"><div class="num">11</div><div class="lbl">Patrols</div></div>
+  </div>
+
+  <div class="sec">Hours by patroller</div>
+  <div class="rank" id="rank"></div>
+
+  <div class="sec">Session detail</div>
+  <div class="acc" id="acc"></div>
+
+  <div class="foot">
+    First names only, per POPIA. Junade &amp; Kenneth's times are taken from their message timestamps (no time was typed). The 22:30 On for Faghrie, Robin and Vincent's late session was supplied by you, not logged in the chat.
+  </div>
+</div>
+
+<script>
+  const data = [
+    { name: "Vincent", total: "4:10", mins: 250, sessions: [
+      { when: "03 Jul", time: "17:00 – 18:00", dur: "1:00" },
+      { when: "03–04 Jul", time: "22:30 – 01:38", dur: "3:10" } ] },
+    { name: "Anwa",    total: "3:45", mins: 225, sessions: [
+      { when: "03 Jul", time: "17:00 – 18:00", dur: "1:00" },
+      { when: "03–04 Jul", time: "22:30 – 01:15", dur: "2:45" } ] },
+    { name: "Junade",  total: "3:15", mins: 195, sessions: [
+      { when: "03–04 Jul", time: "22:39 – 01:55", dur: "3:15" } ] },
+    { name: "Robin",   total: "3:10", mins: 190, sessions: [
+      { when: "03–04 Jul", time: "22:30 – 01:39", dur: "3:10" } ] },
+    { name: "Faghrie", total: "2:30", mins: 150, sessions: [
+      { when: "03–04 Jul", time: "22:30 – 01:00", dur: "2:30" } ] },
+    { name: "Haroon",  total: "1:35", mins: 95, sessions: [
+      { when: "03 Jul", time: "17:00 – 18:00", dur: "1:00" },
+      { when: "05 Jul", time: "21:45 – 22:20", dur: "0:35" } ] },
+    { name: "Kenneth", total: "1:30", mins: 90, sessions: [
+      { when: "06 Jul", time: "13:16 – 14:46", dur: "1:30" } ] },
+    { name: "Matthew", total: "1:10", mins: 70, sessions: [
+      { when: "06 Jul", time: "17:30 – 18:40", dur: "1:10" } ] }
+  ];
+  const max = Math.max(...data.map(d => d.mins));
+  const medals = ["🥇","🥈","🥉"];
+
+  document.getElementById("rank").innerHTML = data.map((d, i) => `
+    <div class="row">
+      <div class="top">
+        <span class="name"><span class="medal">${medals[i] || ""}</span>${d.name}</span>
+        <span class="hrs">${d.total}</span>
+      </div>
+      <div class="bar"><span style="width:${(d.mins/max*100).toFixed(1)}%"></span></div>
+    </div>`).join("");
+
+  document.getElementById("acc").innerHTML = data.map(d => `
+    <details>
+      <summary>
+        <span class="r">${d.name}<span class="cnt">${d.sessions.length} · ${d.total}</span></span>
+        <span class="chev">▶</span>
+      </summary>
+      <div class="sess">
+        ${d.sessions.map(s => `
+          <div class="s">
+            <span class="when">${s.when}</span>
+            <span class="time">${s.time}</span>
+            <span class="dur">${s.dur}</span>
+          </div>`).join("")}
+      </div>
+    </details>`).join("");
+</script>
+</body>
+</html>
